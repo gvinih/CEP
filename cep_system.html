@@ -328,7 +328,7 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-800 leading-tight">Salvar Estudo</h3>
-                    <p class="text-xs text-slate-500">Organize este estudo por setor e semestre para consulta rápida.</p>
+                    <p class="text-xs text-slate-500">Organize este estudo por setor e data para consulta rápida.</p>
                 </div>
             </div>
 
@@ -348,14 +348,8 @@
                         </datalist>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Semestre / Período *</label>
-                        <input type="text" id="archive-period-input" list="periods-datalist" value="2026/2" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-minitab-blue" placeholder="Ex: 2026/2">
-                        <datalist id="periods-datalist">
-                            <option value="2026/2">
-                            <option value="2026/1">
-                            <option value="2025/2">
-                            <option value="2025/1">
-                        </datalist>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Data do estudo *</label>
+                        <input type="date" id="archive-period-input" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-minitab-blue">
                     </div>
                 </div>
                 <div>
@@ -1048,9 +1042,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filtrar por Semestre / Período</label>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filtrar por Data do estudo</label>
                         <select id="db-filter-period" onchange="renderDatabaseTable()" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-white">
-                            <option value="">Todos os Semestres</option>
+                            <option value="">Todas as datas</option>
                         </select>
                     </div>
                     <div>
@@ -1069,7 +1063,7 @@
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-100 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
-                                <th class="py-2.5 px-3">Semestre</th>
+                                <th class="py-2.5 px-3">Data do estudo</th>
                                 <th class="py-2.5 px-3">Setor / Máquina</th>
                                 <th class="py-2.5 px-3">Característica / Peça</th>
                                 <th class="py-2.5 px-3 text-center">Especificação</th>
@@ -2732,11 +2726,11 @@
             });
         }
 
-        function updateActiveStudyBadge(sector = '', period = '') {
+        function localDateInputValue() {\n            const now = new Date();\n            return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);\n        }\n        function formatStudyDate(value) {\n            if (!value) return '';\n            if (/^\\\\d{4}-\\\\d{2}-\\\\d{2}$/.test(value)) {\n                const parts = value.split('-');\n                return parts[2] + '/' + parts[1] + '/' + parts[0];\n            }\n            return value; // Compatibilidade com registros antigos\n        }\n\n        function updateActiveStudyBadge(sector = '', period = '') {
             const badge = document.getElementById('active-study-badge');
             if (!badge) return;
             if (activeStudyId && (sector || period)) {
-                badge.textContent = `Editando registro: ${sector} (${period})`;
+                badge.textContent = `Editando registro: ${sector} (${formatStudyDate(period)})`;
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
@@ -3114,12 +3108,13 @@
                 const existing = studyDatabase.find(s => s.id === activeStudyId);
                 if (existing) {
                     document.getElementById('archive-sector-input').value = existing.sector || '';
-                    document.getElementById('archive-period-input').value = existing.period || '2026/2';
+                    document.getElementById('archive-period-input').value = /^\\d{4}-\\d{2}-\\d{2}$/.test(existing.period || '') ? existing.period : localDateInputValue();
                     document.getElementById('archive-machine-input').value = existing.machine || '';
                     document.getElementById('archive-notes-input').value = existing.notes || '';
                 }
             }
 
+            if (!activeStudyId) document.getElementById('archive-period-input').value = localDateInputValue();
             document.getElementById('archive-modal').classList.remove('hidden');
             document.getElementById('archive-sector-input').focus();
         }
@@ -3135,7 +3130,7 @@
             const notes = document.getElementById('archive-notes-input').value.trim();
 
             if (!sector || !period) {
-                showToast('Informe o Setor e o Semestre/Período.', 'error');
+                showToast('Informe o Setor e a data do estudo.', 'error');
                 return;
             }
 
@@ -3212,8 +3207,8 @@
                 uniqueSectors.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
             sectorSelect.value = uniqueSectors.includes(curSector) ? curSector : '';
 
-            periodSelect.innerHTML = '<option value="">Todos os Semestres</option>' +
-                uniquePeriods.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+            periodSelect.innerHTML = '<option value="">Todas as datas</option>' +
+                uniquePeriods.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(formatStudyDate(p))}</option>`).join('');
             periodSelect.value = uniquePeriods.includes(curPeriod) ? curPeriod : '';
 
             const total = studyDatabase.length;
@@ -3260,7 +3255,7 @@
                     <tr>
                         <td colspan="10" class="py-10 px-4 text-center text-slate-400">
                             ${studyDatabase.length === 0
-                                ? 'Nenhum estudo salvo no Histórico ainda. Faça um cálculo na aba <strong>Capacidade (Cpk)</strong> e clique em <strong>"Salvar no Histórico (Setor/Semestre)"</strong>.'
+                                ? 'Nenhum estudo salvo no Histórico ainda. Faça um cálculo na aba <strong>Capacidade (Cpk)</strong> e clique em <strong>"Salvar no Histórico (Setor/Data)"</strong>.'
                                 : 'Nenhum estudo encontrado com os filtros selecionados.'}
                         </td>
                     </tr>
@@ -3285,7 +3280,7 @@
 
                 return `
                     <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-2.5 px-3 font-mono font-bold text-minitab-blue whitespace-nowrap">${escapeHTML(item.period)}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-minitab-blue whitespace-nowrap">${escapeHTML(formatStudyDate(item.period))}</td>
                         <td class="py-2.5 px-3">
                             <div class="font-bold text-slate-800">${escapeHTML(item.sector)}</div>
                             ${item.machine ? `<div class="text-[11px] text-slate-500">${escapeHTML(item.machine)}</div>` : ''}
@@ -3325,12 +3320,12 @@
             activeStudyId = record.id;
             updateActiveStudyBadge(record.sector, record.period);
             switchTab('cpk');
-            showToast(`Estudo "${record.specName}" (${record.sector} • ${record.period}) carregado!`, 'success');
+            showToast(`Estudo "${record.specName}" (${record.sector} • ${formatStudyDate(record.period)}) carregado!`, 'success');
         }
 
         function deleteStudyFromDatabase(id) {
             const item = studyDatabase.find(r => r.id === id);
-            const nomeEstudo = item ? `"${item.specName || 'Sem título'}" (${item.sector || ''} • ${item.period || ''})` : 'este estudo';
+            const nomeEstudo = item ? `"${item.specName || 'Sem título'}" (${item.sector || ''} • ${formatStudyDate(item.period) || ''})` : 'este estudo';
             
             // Modal de confirmação seguro e amigável
             showConfirmModal({
@@ -3405,7 +3400,7 @@
                 return;
             }
             const rows = [
-                ["Semestre", "Setor", "Maquina/Linha", "Caracteristica", "LIE", "Alvo", "LSE", "N", "Valor-p", "Cpk", "Ppk", "Status", "Observacoes"]
+                ["Data do estudo", "Setor", "Maquina/Linha", "Caracteristica", "LIE", "Alvo", "LSE", "N", "Valor-p", "Cpk", "Ppk", "Status", "Observacoes"]
             ];
             studyDatabase.forEach(item => {
                 let status = '-';
@@ -3413,7 +3408,7 @@
                     status = item.cpk >= 1.33 ? 'Capaz' : item.cpk >= 1.0 ? 'Marginal' : 'Incapaz';
                 }
                 rows.push([
-                    item.period,
+                    formatStudyDate(item.period),
                     item.sector,
                     item.machine || '',
                     item.specName,
