@@ -2726,7 +2726,20 @@
             });
         }
 
-        function localDateInputValue() {\n            const now = new Date();\n            return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);\n        }\n        function formatStudyDate(value) {\n            if (!value) return '';\n            if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {\n                const parts = value.split('-');\n                return parts[2] + '/' + parts[1] + '/' + parts[0];\n            }\n            return value; // Compatibilidade com registros antigos\n        }\n\n        function updateActiveStudyBadge(sector = '', period = '') {
+        function localDateInputValue() {
+            const now = new Date();
+            return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+        }
+        function formatStudyDate(value) {
+            if (!value) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                const parts = value.split('-');
+                return parts[2] + '/' + parts[1] + '/' + parts[0];
+            }
+            return value; // Compatibilidade com registros antigos
+        }
+
+        function updateActiveStudyBadge(sector = '', period = '') {
             const badge = document.getElementById('active-study-badge');
             if (!badge) return;
             if (activeStudyId && (sector || period)) {
