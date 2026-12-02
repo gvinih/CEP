@@ -489,8 +489,8 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
 
-                        <button onclick="loadSampleData()" class="h-8 text-xs bg-minitab-light hover:bg-blue-100 text-minitab-blue font-semibold px-3 rounded-lg transition inline-flex items-center cursor-pointer">
-                            Carregar Exemplo
+                        <button onclick="startNewStudy()" class="h-8 text-xs bg-minitab-blue hover:bg-blue-800 text-white font-semibold px-3 rounded-lg transition inline-flex items-center cursor-pointer">
+                            Iniciar novo estudo
                         </button>
                         <button onclick="openPasteModal()" class="h-8 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 rounded-lg transition inline-flex items-center cursor-pointer">
                             Colar Dados (Excel)
@@ -530,14 +530,14 @@
                     <!-- Nome da Característica -->
                     <div class="flex flex-col">
                         <label class="flex items-center h-4 text-xs font-semibold text-slate-700 mb-1.5">Característica / Cota</label>
-                        <input type="text" id="spec-name" value="Diâmetro Eixo (mm)" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue">
+                        <input type="text" id="spec-name" value="" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue">
                     </div>
                     <!-- LIE (LSL) -->
                     <div class="flex flex-col">
                         <label class="flex items-center gap-1 h-4 text-xs font-semibold text-slate-700 mb-1.5">
                             <span>LIE</span> <span class="text-slate-400 font-normal">(Limite Inf.)</span>
                         </label>
-                        <input type="number" step="any" id="spec-lsl" value="9.80" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-red-50/30">
+                        <input type="text" inputmode="decimal" autocomplete="off" id="spec-lsl" value="" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-red-50/30">
                         <label class="inline-flex items-center gap-1.5 mt-1.5 cursor-pointer select-none" title="Marque se este limite é uma barreira física (ex: 0) onde não há especificação deste lado, igual ao Boundary do Minitab">
                             <input type="checkbox" id="spec-lsl-bound" onchange="toggleBoundaryState()" class="rounded border-slate-300 text-minitab-blue focus:ring-minitab-blue cursor-pointer">
                             <span class="text-[11px] font-medium text-slate-600">Travar limite (Boundary)</span>
@@ -548,14 +548,14 @@
                         <label class="flex items-center gap-1 h-4 text-xs font-semibold text-slate-700 mb-1.5">
                             <span>Alvo</span> <span class="text-slate-400 font-normal">(Nominal)</span>
                         </label>
-                        <input type="number" step="any" id="spec-target" value="10.00" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-emerald-50/30">
+                        <input type="text" inputmode="decimal" autocomplete="off" id="spec-target" value="" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-emerald-50/30">
                     </div>
                     <!-- LSE (USL) -->
                     <div class="flex flex-col">
                         <label class="flex items-center gap-1 h-4 text-xs font-semibold text-slate-700 mb-1.5">
                             <span>LSE</span> <span class="text-slate-400 font-normal">(Limite Sup.)</span>
                         </label>
-                        <input type="number" step="any" id="spec-usl" value="10.20" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-red-50/30">
+                        <input type="text" inputmode="decimal" autocomplete="off" id="spec-usl" value="" onchange="calculateCapability(); markDataModified();" class="w-full h-9 px-3 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-red-50/30">
                         <label class="inline-flex items-center gap-1.5 mt-1.5 cursor-pointer select-none" title="Marque se este limite é uma barreira física onde não há especificação deste lado, igual ao Boundary do Minitab">
                             <input type="checkbox" id="spec-usl-bound" onchange="toggleBoundaryState()" class="rounded border-slate-300 text-minitab-blue focus:ring-minitab-blue cursor-pointer">
                             <span class="text-[11px] font-medium text-slate-600">Travar limite (Boundary)</span>
@@ -566,7 +566,7 @@
                         <label class="flex items-center gap-1 h-4 text-xs font-semibold text-slate-700 mb-1.5">
                             <span>Responsável</span> <span class="text-slate-400 font-normal">(Elaborador)</span>
                         </label>
-                        <input type="text" id="spec-author" value="Engenharia de Processos" placeholder="Ex: João Silva" oninput="syncAuthorToReport(); markDataModified();" class="w-full h-9 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-slate-50/50">
+                        <input type="text" id="spec-author" value="" placeholder="Ex: João Silva" oninput="syncAuthorToReport(); markDataModified();" class="w-full h-9 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-minitab-blue bg-slate-50/50">
                         <input type="hidden" id="subgroup-size" value="5">
                     </div>
                 </div>
@@ -1523,10 +1523,10 @@
 
                 matrix.forEach((row, rIdx) => {
                     const cell = row[c] !== undefined ? row[c] : '';
-                    if (rIdx === 0 && isNaN(parseFloat(cell.replace(',', '.')))) {
+                    if (rIdx === 0 && isNaN(parseLocaleNumber(cell))) {
                         headerText = cell;
                     } else {
-                        const num = parseFloat(cell.replace(',', '.'));
+                        const num = parseLocaleNumber(cell);
                         if (!isNaN(num) && isFinite(num)) {
                             numericCount++;
                             colValues.push(num);
@@ -1688,7 +1688,7 @@
                 sortedCols.forEach(colIdx => {
                     matrix.forEach(row => {
                         const cell = row[colIdx] !== undefined ? row[colIdx] : '';
-                        const num = parseFloat(cell.replace(',', '.'));
+                        const num = parseLocaleNumber(cell);
                         if (!isNaN(num) && isFinite(num)) extracted.push(num);
                     });
                 });
@@ -1697,7 +1697,7 @@
                 matrix.forEach(row => {
                     row.forEach((cell, colIdx) => {
                         if (selectedIndices.has(colIdx)) {
-                            const num = parseFloat(cell.replace(',', '.'));
+                            const num = parseLocaleNumber(cell);
                             if (!isNaN(num) && isFinite(num)) extracted.push(num);
                         }
                     });
@@ -2625,7 +2625,7 @@
                         <div class="col-span-9">
                             <input type="text"
                                 id="cell-${i}"
-                                value="${val}"
+                                value="${String(val).replace('.', ',')}"
                                 oninput="handleCellInput(${i}, this.value)"
                                 onkeydown="handleCellKeydown(event, ${i})"
                                 class="cell-input w-full px-3 py-1.5 text-sm font-mono text-slate-800 bg-transparent border-0"
@@ -2639,14 +2639,10 @@
         }
 
         function handleCellInput(index, rawValue) {
-            const clean = rawValue.replace(',', '.').trim();
-            if (clean === '') {
-                worksheetData[index] = '';
-            } else if (!isNaN(Number(clean))) {
-                worksheetData[index] = Number(clean);
-            } else {
-                worksheetData[index] = rawValue;
-            }
+            const clean = rawValue.trim();
+            const parsed = parseLocaleNumber(clean);
+            worksheetData[index] = clean === '' ? '' : (Number.isFinite(parsed) ? parsed : clean);
+            setFieldInvalid(document.getElementById('cell-' + index), clean !== '' && !Number.isFinite(parsed));
             updateSampleBadge();
             calculateCapability();
             markDataModified();
@@ -2680,10 +2676,111 @@
             renderSpreadsheet();
         }
 
+        function parseLocaleNumber(value) {
+            const raw = String(value ?? '').trim();
+            if (!raw || !/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)) return NaN;
+            if (raw.includes(',') && raw.includes('.')) return NaN;
+            const parsed = Number(raw.replace(',', '.'));
+            return Number.isFinite(parsed) ? parsed : NaN;
+        }
+
+        let requiredValidationActivated = false;
+        const requiredStudyFieldIds = ['spec-part-name','spec-part-code','spec-machine','spec-instrument','spec-inst-code','spec-name','spec-lsl','spec-target','spec-usl','spec-author'];
+
+        function setFieldInvalid(el, invalid) {
+            if (!el) return;
+            el.classList.toggle('border-red-500', invalid);
+            el.classList.toggle('bg-red-50', invalid);
+            el.classList.toggle('ring-1', invalid);
+            el.classList.toggle('ring-red-200', invalid);
+            el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        }
+
+        function validateRequiredStudyFields(includeArchive = false) {
+            requiredValidationActivated = true;
+            let valid = true;
+            requiredStudyFieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const value = el.value.trim();
+                const numeric = ['spec-lsl','spec-target','spec-usl'].includes(id);
+                const invalid = !value || (numeric && !Number.isFinite(parseLocaleNumber(value)));
+                setFieldInvalid(el, invalid);
+                if (invalid) valid = false;
+            });
+            const lsl = parseLocaleNumber(document.getElementById('spec-lsl')?.value);
+            const usl = parseLocaleNumber(document.getElementById('spec-usl')?.value);
+            if (Number.isFinite(lsl) && Number.isFinite(usl) && lsl >= usl) {
+                setFieldInvalid(document.getElementById('spec-lsl'), true);
+                setFieldInvalid(document.getElementById('spec-usl'), true);
+                valid = false;
+            }
+            if (includeArchive) {
+                ['archive-sector-input','archive-period-input'].forEach(id => {
+                    const el = document.getElementById(id);
+                    const invalid = !el || !el.value.trim();
+                    setFieldInvalid(el, invalid);
+                    if (invalid) valid = false;
+                });
+            }
+            let invalidMeasurements = false;
+            document.querySelectorAll('.cell-input').forEach(el => {
+                const invalid = el.value.trim() !== '' && !Number.isFinite(parseLocaleNumber(el.value));
+                setFieldInvalid(el, invalid);
+                if (invalid) invalidMeasurements = true;
+            });
+            return valid && !invalidMeasurements;
+        }
+
+        function initRequiredFieldValidation() {
+            requiredStudyFieldIds.concat(['archive-sector-input','archive-period-input']).forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', () => {
+                    const numeric = ['spec-lsl','spec-target','spec-usl'].includes(id);
+                    const invalid = numeric ? !Number.isFinite(parseLocaleNumber(el.value)) : !el.value.trim();
+                    if (requiredValidationActivated || el.value.trim()) setFieldInvalid(el, invalid);
+                });
+                el.addEventListener('blur', () => {
+                    if (!el.value.trim()) setFieldInvalid(el, true);
+                });
+            });
+            ['spec-lsl','spec-target','spec-usl'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('blur', () => {
+                    const parsed = parseLocaleNumber(el.value);
+                    if (Number.isFinite(parsed)) el.value = String(parsed).replace('.', ',');
+                    if (requiredValidationActivated) validateRequiredStudyFields(false);
+                });
+            });
+        }
+
+        function startNewStudy() {
+            const hasData = worksheetData.some(v => String(v ?? '').trim() !== '') || requiredStudyFieldIds.some(id => (document.getElementById(id)?.value || '').trim()) || !!activeStudyId;
+            const begin = () => {
+                worksheetData = Array(35).fill('');
+                activeStudyId = null;
+                requiredValidationActivated = false;
+                requiredStudyFieldIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.value = ''; setFieldInvalid(el, false); }
+                });
+                ['spec-lsl-bound','spec-usl-bound'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+                document.getElementById('subgroup-size').value = '5';
+                ['archive-sector-input','archive-period-input','archive-machine-input','archive-notes-input'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+                toggleBoundaryState(false);
+                updateActiveStudyBadge();
+                renderSpreadsheet();
+                calculateCapability();
+                showToast('Novo estudo iniciado.', 'success');
+            };
+            if (!hasData) { begin(); return; }
+            showConfirmModal({ title:'Iniciar novo estudo?', message:'Os dados não arquivados serão apagados. O histórico salvo será preservado.', confirmText:'Iniciar novo estudo', confirmClass:'bg-minitab-blue hover:bg-blue-800 text-white', onConfirm:begin });
+        }
+
         function getValidNumbers() {
-            return worksheetData
-                .map(v => typeof v === 'string' ? parseFloat(v.replace(',', '.')) : Number(v))
-                .filter(v => !isNaN(v) && isFinite(v));
+            return worksheetData.map(parseLocaleNumber).filter(Number.isFinite);
         }
 
         function updateSampleBadge() {
@@ -2691,22 +2788,6 @@
             if (badge) {
                 badge.textContent = `N = ${getValidNumbers().length}`;
             }
-        }
-
-        function loadSampleData() {
-            document.getElementById('spec-name').value = 'Diâmetro Eixo (mm)';
-            document.getElementById('spec-lsl').value = '9.80';
-            document.getElementById('spec-lsl-bound').checked = false;
-            document.getElementById('spec-target').value = '10.00';
-            document.getElementById('spec-usl').value = '10.20';
-            document.getElementById('spec-usl-bound').checked = false;
-            document.getElementById('subgroup-size').value = '5';
-            toggleBoundaryState(false);
-
-            worksheetData = [...DEFAULT_SAMPLE_DATA];
-            renderSpreadsheet();
-            calculateCapability();
-            showToast('Dados de exemplo carregados na planilha!', 'success');
         }
 
         function clearData() {
@@ -2836,9 +2917,9 @@
             const specName = document.getElementById('spec-name').value || 'Característica';
             document.getElementById('chart-title').textContent = `Histograma de Capacidade: ${specName}`;
 
-            const lslRaw = parseFloat(document.getElementById('spec-lsl').value);
-            const uslRaw = parseFloat(document.getElementById('spec-usl').value);
-            const targetRaw = parseFloat(document.getElementById('spec-target').value);
+            const lslRaw = parseLocaleNumber(document.getElementById('spec-lsl').value);
+            const uslRaw = parseLocaleNumber(document.getElementById('spec-usl').value);
+            const targetRaw = parseLocaleNumber(document.getElementById('spec-target').value);
             const lslBound = document.getElementById('spec-lsl-bound').checked;
             const uslBound = document.getElementById('spec-usl-bound').checked;
             const subgroupSize = Math.max(1, Math.min(25, parseInt(document.getElementById('subgroup-size').value) || 1));
@@ -3107,9 +3188,13 @@
             }
         }
         function openArchiveModal() {
+            if (!validateRequiredStudyFields(false)) {
+                showToast('Preencha os campos obrigatórios destacados em vermelho e corrija os valores inválidos.', 'error');
+                return;
+            }
             const data = getValidNumbers();
             if (data.length < 2) {
-                showToast('Insira pelo menos 2 medições na planilha antes de salvar no Histórico.', 'error');
+                showToast('Insira pelo menos 2 medições válidas na planilha antes de salvar no Histórico.', 'error');
                 return;
             }
             const specName = document.getElementById('spec-name').value || 'Característica';
@@ -3142,12 +3227,16 @@
             const machine = document.getElementById('archive-machine-input').value.trim();
             const notes = document.getElementById('archive-notes-input').value.trim();
 
-            if (!sector || !period) {
-                showToast('Informe o Setor e a data do estudo.', 'error');
+            if (!validateRequiredStudyFields(true)) {
+                showToast('Preencha os campos obrigatórios destacados em vermelho e corrija os valores inválidos.', 'error');
                 return;
             }
 
             const data = getValidNumbers();
+            if (data.length < 2) {
+                showToast('Informe pelo menos duas medições válidas.', 'error');
+                return;
+            }
             const cpkVal = parseFloat(document.getElementById('stat-cpk').textContent);
             const ppkVal = parseFloat(document.getElementById('stat-ppk').textContent);
             const pValueStr = document.getElementById('stat-pvalue').textContent || '-';
@@ -3743,9 +3832,9 @@
                 author: document.getElementById('rep-author').value.trim() || 'Engenharia de Processos'
             };
 
-            const lsl = parseFloat(document.getElementById('spec-lsl').value);
-            const usl = parseFloat(document.getElementById('spec-usl').value);
-            const target = parseFloat(document.getElementById('spec-target').value);
+            const lsl = parseLocaleNumber(document.getElementById('spec-lsl').value);
+            const usl = parseLocaleNumber(document.getElementById('spec-usl').value);
+            const target = parseLocaleNumber(document.getElementById('spec-target').value);
             const lslBound = document.getElementById('spec-lsl-bound').checked;
             const uslBound = document.getElementById('spec-usl-bound').checked;
             const subgroupSize = Math.max(1, Math.min(25, parseInt(document.getElementById('subgroup-size').value) || 1));
@@ -4373,6 +4462,7 @@
 
         // Inicialização ao carregar a página
         window.onload = async function () {
+            initRequiredFieldValidation();
             initPWAIconAndManifest();
             updateDirectFileStatusUI();
 
